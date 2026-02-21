@@ -1,0 +1,241 @@
+/* --- Palette: black #0a0a0f, dark blue #0d1324 / #1a2744, blue #2563eb / #3b82f6 / #60a5fa --- */
+
+html, body {
+  overflow: hidden;
+  height: 100vh;
+  margin: 0;
+}
+
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-mid: #0d1324;
+  --blue-mid: #2563eb;
+  --blue-light: #60a5fa;
+  --blue-glow: rgba(96, 165, 250, 0.35);
+}
+
+.viewport {
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Subtle noise texture */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+/* Quote container: start invisible */
+.unveil-quote .quote-line {
+  opacity: 0;
+}
+
+.unveil-quote.ready .quote-line {
+  opacity: 1;
+}
+
+/* Word animation: fade up + slight scale, staggered */
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(1.2em) scale(0.96);
+  animation: wordReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.unveil-quote.ready .word {
+  animation-delay: calc(0.15s + var(--delay, 0) * 0.12s);
+}
+
+.word[data-delay="0"] { --delay: 0; }
+.word[data-delay="1"] { --delay: 1; }
+.word[data-delay="2"] { --delay: 2; }
+.word[data-delay="3"] { --delay: 3; }
+.word[data-delay="4"] { --delay: 4; }
+.word[data-delay="5"] { --delay: 5; }
+.word[data-delay="6"] { --delay: 6; }
+.word[data-delay="7"] { --delay: 7; }
+
+@keyframes wordReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Second line: blue tint and soft glow */
+.word.accent {
+  color: var(--blue-light);
+  text-shadow: 0 0 30px var(--blue-glow);
+}
+
+/* Optional: gentle breathing glow after reveal (runs once then holds) */
+.unveil-quote.ready .word.accent {
+  animation: wordReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             breathGlow 4s ease-in-out 2s forwards;
+}
+
+@keyframes breathGlow {
+  0%, 100% { text-shadow: 0 0 30px var(--blue-glow); }
+  50%     { text-shadow: 0 0 50px var(--blue-glow), 0 0 80px rgba(96, 165, 250, 0.2); }
+}
+
+/* Spacing between words */
+.quote-line .word + .word {
+  margin-left: 0.28em;
+}
+
+/* --- Quote blocks 2 & 3: appear after delay (fade + slide up) --- */
+.quote-block {
+  opacity: 0;
+  transform: translateY(1.5em);
+}
+
+.quote-block.ready {
+  animation: blockReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.quote-block .quote-line-2 {
+  opacity: 0;
+}
+
+.quote-block.ready .quote-line-2 {
+  opacity: 1;
+}
+
+@keyframes blockReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Instant clear all text when Mega mind hits --- */
+body.title-reveal-active .main-content .unveil-quote,
+body.title-reveal-active .main-content [class^="unveil-quote-"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: none !important;
+}
+
+/* --- Title reveal: hell of an entrance --- */
+.title-reveal {
+  opacity: 0;
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s, opacity 0.15s ease;
+}
+
+.title-reveal.ready {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* Full-screen flash the moment Mega mind hits */
+.entrance-flash {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse 100% 100% at 50% 50%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(96, 165, 250, 0.6) 40%,
+    rgba(37, 99, 235, 0.2) 70%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-reveal.ready .entrance-flash {
+  animation: entranceFlash 0.8s ease-out forwards;
+}
+
+@keyframes entranceFlash {
+  0%   { opacity: 0; transform: scale(0.8); }
+  8%   { opacity: 1; transform: scale(1); }
+  25%  { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+/* Big, fast shine burst */
+.shine-burst {
+  position: absolute;
+  inset: -80%;
+  background: radial-gradient(
+    ellipse 140% 100% at 50% 50%,
+    rgba(96, 165, 250, 0.5) 0%,
+    rgba(37, 99, 235, 0.25) 25%,
+    rgba(37, 99, 235, 0.08) 50%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: scale(0.3);
+  animation: shineBurst 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.title-reveal.ready .shine-burst {
+  animation: shineBurst 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+@keyframes shineBurst {
+  0%   { opacity: 0; transform: scale(0.3); }
+  30%  { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 0.7; transform: scale(1.6); }
+}
+
+/* Text slams in with scale + glow */
+.title-reveal-inner {
+  opacity: 0;
+  transform: scale(0.4);
+  filter: blur(8px);
+}
+
+.title-reveal.ready .title-reveal-inner {
+  animation: titleSlam 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s forwards;
+}
+
+@keyframes titleSlam {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+    filter: blur(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Content moves up so current block is in focus at center */
+.main-content {
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 100vh;
+}
+
+.artist-name {
+  text-shadow: 0 0 60px var(--blue-glow), 0 0 100px rgba(96, 165, 250, 0.25);
+}
+
+.song-title {
+  text-shadow: 0 0 40px var(--blue-glow), 0 0 80px rgba(96, 165, 250, 0.2);
+  letter-spacing: 0.35em;
+}
+
+.play-btn {
+  width: 4.5rem;
+  height: 4.5rem;
+  box-shadow: 0 0 30px var(--blue-glow), 0 0 60px rgba(96, 165, 250, 0.2);
+}
+
+@media (min-width: 640px) {
+  .play-btn {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+}
